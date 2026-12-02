@@ -1,11 +1,27 @@
 #include <iostream>
 #include "Renderer.h"
 #include "FrameBuffer.h"
+#include "Camera.h"
+#include "Ray.h"
+
+glm::vec3 RayColor(const Ray& ray) {
+    glm::vec3 direction = glm::normalize(ray.direction);
+
+    float t = (direction.y + 1.0f) * 0.5f;
+
+    glm::vec3 white{ 1.0f, 1.0f, 1.0f };
+    glm::vec3 blue{ 0.5f, 0.7f, 1.0f };
+
+    return glm::mix(white, blue, t);
+};
 
 int main()
 {
     constexpr int WIDTH = 1920;
     constexpr int HEIGHT = 1080;
+    float aspect_ratio = (float)WIDTH / HEIGHT;
+
+    Camera camera = Camera(aspect_ratio);
 
     Renderer renderer;
 
@@ -39,14 +55,20 @@ int main()
         // Clear the framebuffer to black.
         framebuffer.Clear();
 
-        // Generate randomly positioned white pixels.
-        for (int i = 0; i < 300; i++)
+        for (int y = 0; y < HEIGHT; y++)
         {
-            framebuffer.SetPixel(
-                std::rand() % WIDTH,
-                std::rand() % HEIGHT,
-                glm::vec3(1.0f)
-            );
+            for (int x = 0; x < WIDTH; x++)
+            {
+                float u = (x + 0.5f) / WIDTH;
+                float v = 1 - ((y + 0.5f) / HEIGHT);
+                glm::vec2 uv{ u, v };
+
+                Ray ray = camera.GetRay(uv);
+
+                glm::vec3 color = RayColor(ray);
+
+                framebuffer.SetPixel(x, y, color);
+            }
         }
 
         // Upload the pixel data to the SDL texture.
