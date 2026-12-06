@@ -14,5 +14,4 @@ public:
 protected:
 	glm::vec3 m_position{};
 	glm::vec3 m_color{ 1, 1, 1};
-
 };
