@@ -2,18 +2,10 @@
 #include "Renderer.h"
 #include "FrameBuffer.h"
 #include "Camera.h"
+#include "Scene.h"
 #include "Ray.h"
 
-glm::vec3 RayColor(const Ray& ray) {
-    glm::vec3 direction = glm::normalize(ray.direction);
 
-    float t = (direction.y + 1.0f) * 0.5f;
-
-    glm::vec3 white{ 1.0f, 1.0f, 1.0f };
-    glm::vec3 blue{ 0.5f, 0.7f, 1.0f };
-
-    return glm::mix(white, blue, t);
-};
 
 int main()
 {
@@ -21,17 +13,15 @@ int main()
     constexpr int HEIGHT = 1080;
     float aspect_ratio = (float)WIDTH / HEIGHT;
 
-    Camera camera = Camera(aspect_ratio);
-
+    Camera camera;
     Renderer renderer;
-
     if (!renderer.Initialize("Path Tracer", WIDTH, HEIGHT))
     {
         SDL_Log("Renderer initialization failed: %s", SDL_GetError());
         return 1;
     }
-
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
+    Scene scene;
 
     bool quit = false;
 
@@ -49,27 +39,12 @@ int main()
                 quit = true;
         }
 
-        if (quit)
-            break;
+        if (quit) break;
 
         // Clear the framebuffer to black.
         framebuffer.Clear();
 
-        for (int y = 0; y < HEIGHT; y++)
-        {
-            for (int x = 0; x < WIDTH; x++)
-            {
-                float u = (x + 0.5f) / WIDTH;
-                float v = 1 - ((y + 0.5f) / HEIGHT);
-                glm::vec2 uv{ u, v };
-
-                Ray ray = camera.GetRay(uv);
-
-                glm::vec3 color = RayColor(ray);
-
-                framebuffer.SetPixel(x, y, color);
-            }
-        }
+        scene.Render(framebuffer, camera);
 
         // Upload the pixel data to the SDL texture.
         framebuffer.Update();

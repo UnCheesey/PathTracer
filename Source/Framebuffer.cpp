@@ -4,10 +4,11 @@
 #include <stdexcept>
 
 Framebuffer::Framebuffer(SDL_Renderer* renderer, int width, int height)
-	: m_width(width), m_height(height), m_pixels(width * height, SDL_Color(0, 0, 0, 255))
+	: m_width(width),
+	m_height(height),
+	m_pixels(width * height, SDL_Color(0, 0, 0, 255))
 {
-	m_texture = SDL_CreateTexture
-	(
+	m_texture = SDL_CreateTexture(
 		renderer, 
 		SDL_PIXELFORMAT_RGBA32,
 		SDL_TEXTUREACCESS_STREAMING,
@@ -40,8 +41,7 @@ void Framebuffer::SetPixel(int x, int y, const glm::vec3& color)
 
 void Framebuffer::Update()
 {
-	SDL_UpdateTexture
-	(
+	SDL_UpdateTexture(
 		m_texture,
 		nullptr,
 		m_pixels.data(),
