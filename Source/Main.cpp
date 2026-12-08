@@ -36,6 +36,8 @@ int main()
         glm::vec3{ 0, -1, 0 }, glm::vec3{ 0, 1, 0 }, glm::vec3{ 0, 1, 1 }));
 
     // MAIN LOOP
+    scene.Render(framebuffer, camera, 1);
+
     bool quit = false;
     while (!quit)
     {
@@ -53,8 +55,7 @@ int main()
         if (quit) break;
 
         // RENDER
-        framebuffer.Clear();
-        scene.Render(framebuffer, camera);
+        //framebuffer.Clear();
         framebuffer.Update();
         renderer.Present(framebuffer.GetTexture());
     }

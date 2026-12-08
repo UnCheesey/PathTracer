@@ -1,32 +1,31 @@
 #include "Scene.h"
 #include "Framebuffer.h"
+#include "Random.h"
 #include "Camera.h"
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 {
+	numSamples = glm::max<size_t>(1, numSamples);
+
 	for (int y = 0; y < framebuffer.GetHeight(); y++) 
 	{
 		for (int x = 0; x < framebuffer.GetWidth(); x++)
 		{
-			float u = (x + 0.5f) / framebuffer.GetWidth();
-			float v = 1 - ((y + 0.5f) / framebuffer.GetHeight());
-			glm::vec2 uv{ u, v };
-
-			Ray ray = camera.GetRay(uv);
-			
-			HitRecord record;
-			bool hit = false;
-			float closest = 1000.0f;
-			for (auto& object : m_objects)
+			glm::vec3 color{ 0.0f, 0.0f, 0.0f };
+			for (size_t i = 0; i < numSamples; i++)
 			{
-				if (object->Hit(ray, 0, closest, record))
-				{
-					closest = record.t;
-					hit = true;
-				}
+				glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() };
+
+				float u = (x + offset.x) / framebuffer.GetWidth();
+				float v = 1 - ((y + offset.y) / framebuffer.GetHeight());
+				glm::vec2 uv{ u, v };
+
+				Ray ray = camera.GetRay(uv);
+
+				color += Trace(ray);
 			}
 
-			glm::vec3 color = (hit) ? record.color : GetSkyColor(ray);
+			color /= (float)numSamples;
 
 			framebuffer.SetPixel(x, y, color);
 		}
@@ -36,6 +35,23 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera)
 void Scene::AddObject(std::unique_ptr<Object> object)
 {
 	m_objects.push_back(std::move(object));
+}
+
+glm::vec3 Scene::Trace(const Ray& ray)
+{
+	HitRecord record;
+	bool hit = false;
+	float closest = std::numeric_limits<float>::infinity();
+	for (auto& object : m_objects)
+	{
+		if (object->Hit(ray, 0.01f, closest, record))
+		{
+			closest = record.t;
+			hit = true;
+		}
+	}
+
+	return (hit) ? record.color : GetSkyColor(ray);
 }
 
 glm::vec3 Scene::GetSkyColor(const Ray& ray) const
