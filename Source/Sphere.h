@@ -9,7 +9,7 @@ public:
 		m_radius(radius)
 	{}
 
-	virtual bool Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) override;
+	bool Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) override;
 
 private:
 	float m_radius{ 1 };

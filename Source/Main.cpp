@@ -4,6 +4,7 @@
 #include "Camera.h"
 #include "Scene.h"
 #include "Sphere.h"
+#include "Plane.h"
 
 int main()
 {
@@ -28,11 +29,11 @@ int main()
     scene.AddObject(std::make_unique<Sphere>(
         glm::vec3{ 0, 0, -5 }, 1.0f, glm::vec3{ 1, 0, 0 }));
     scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 0, -101, -5 }, 100.0f, glm::vec3{ 0.5f }));
-    scene.AddObject(std::make_unique<Sphere>(
         glm::vec3{ -1, 0, -3 }, 0.5f, glm::vec3{ 0, 0, 1 }));
     scene.AddObject(std::make_unique<Sphere>(
         glm::vec3{ 2, 0, -6 }, 1.0f, glm::vec3{ 0, 1, 0 }));
+    scene.AddObject(std::make_unique<Plane>(
+        glm::vec3{ 0, -1, 0 }, glm::vec3{ 0, 1, 0 }, glm::vec3{ 0, 1, 1 }));
 
     // MAIN LOOP
     bool quit = false;
