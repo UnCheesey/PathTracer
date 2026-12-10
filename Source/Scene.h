@@ -7,12 +7,13 @@
 struct Ray;
 class Framebuffer;
 class Camera;
+class Renderer;
 
 class Scene {
 public:
 	Scene() = default;
 
-	void Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 1);
+	bool Render(Framebuffer& framebuffer, Camera& camera, Renderer& renderer, size_t numSamples = 1, size_t depth = 5);
 
 	void AddObject(std::unique_ptr<Object> object);
 

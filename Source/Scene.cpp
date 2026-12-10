@@ -2,8 +2,9 @@
 #include "Framebuffer.h"
 #include "Random.h"
 #include "Camera.h"
+#include "Renderer.h"
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
+bool Scene::Render(Framebuffer& framebuffer, Camera& camera, Renderer& renderer, size_t numSamples, size_t depth)
 {
 	numSamples = glm::max<size_t>(1, numSamples);
 
@@ -22,14 +23,34 @@ void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
 
 				Ray ray = camera.GetRay(uv);
 
-				color += Trace(ray, 5);
+				color += Trace(ray, depth);
 			}
 
 			color /= (float)numSamples;
 
 			framebuffer.SetPixel(x, y, color);
 		}
+
+		if (y % 8 == 0)
+		{
+			SDL_Event event;
+			while (SDL_PollEvent(&event))
+			{
+				if (event.type == SDL_EVENT_QUIT ||
+					(event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE))
+				{
+					return false; // Stop rendering immediately if user closes window
+				}
+			}
+
+			framebuffer.Update();
+			renderer.Present(framebuffer.GetTexture());
+		}
 	}
+	framebuffer.Update();
+	renderer.Present(framebuffer.GetTexture());
+	return true;
+
 }
 
 void Scene::AddObject(std::unique_ptr<Object> object)
@@ -75,8 +96,8 @@ glm::vec3 Scene::GetSkyColor(const Ray& ray) const
 
 	float t = (direction.y + 1.0f) * 0.5f;
 
-	glm::vec3 white{ 1.0f, 1.0f, 1.0f };
-	glm::vec3 blue{ 0.5f, 0.7f, 1.0f };
+	glm::vec3 orange{ 1.0f, 0.45f, 0.15f };
+	glm::vec3 pink{ 0.85f, 0.30f, 0.55f };
 
-	return glm::mix(white, blue, t);
+	return glm::mix(orange, pink, t);
 }
