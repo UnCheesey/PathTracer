@@ -11,9 +11,21 @@ Ray Camera::GetRay(const glm::vec2& uv) const
 	return ray;
 }
 
+void Camera::SetView(const glm::vec3& eye, const glm::vec3& target, const glm::vec3& up)
+{
+	m_eye = up;
+	m_forward = glm::normalize(target - eye);
+	m_right = glm::normalize(glm::cross(m_forward, up));
+	m_up = glm::normalize(glm::cross(m_right, m_forward));
+
+	CalculateViewPort();
+}
+
 void Camera::CalculateViewPort()
 {
-	float viewPortHeight = 2.0f;
+	float theta = glm::radians(m_fov);
+
+	float viewPortHeight = 2.0f * glm::tan(theta * 0.5f);
 	float viewPortWidth = viewPortHeight * m_aspectRatio;
 
 	m_horizontal = m_right * viewPortWidth;

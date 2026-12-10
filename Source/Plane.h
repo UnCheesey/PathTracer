@@ -4,9 +4,9 @@
 class Plane : public Object
 {
 public:
-	Plane(const glm::vec3& position, const glm::vec3& normal, const glm::vec3& color) :
-		Object(position, color),
-		m_normal( glm::normalize(normal) )
+	Plane(const glm::vec3& position, const glm::vec3& normal, std::shared_ptr<Material> material) :
+		Object(position, material),
+		m_normal( normal )
 	{}
 
 	bool Hit(const Ray& ray, float tMin, float tMax, HitRecord& hit) override;

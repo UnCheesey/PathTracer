@@ -16,9 +16,16 @@ public:
 
 	void AddObject(std::unique_ptr<Object> object);
 
+	void SetSkyColor(const glm::vec3& skyTop, const glm::vec3& skyBottom)
+	{
+		m_skyTop = skyTop;
+		m_skyBottom = skyBottom;
+	}
+
 private:
-	glm::vec3 Trace(const Ray& ray);
+	glm::vec3 Trace(const Ray& ray, size_t depth);
 	glm::vec3 GetSkyColor(const Ray& ray) const;
+
 
 private:
 	std::vector<std::unique_ptr<Object>> m_objects;

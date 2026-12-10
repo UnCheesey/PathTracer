@@ -22,21 +22,35 @@ int main()
     }
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
-    Camera camera(ASPECT_RATIO);
+
+    Camera camera(90.0f, ASPECT_RATIO);
+    //camera.SetView(glm::vec3, glm::vec3)
     Scene scene;
+    //scene.SetSkyColor(glm::vec3, glm::vec3);
 
     // TEMP
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 0, 0, -5 }, 1.0f, glm::vec3{ 1, 0, 0 }));
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -1, 0, -3 }, 0.5f, glm::vec3{ 0, 0, 1 }));
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 2, 0, -6 }, 1.0f, glm::vec3{ 0, 1, 0 }));
-    scene.AddObject(std::make_unique<Plane>(
-        glm::vec3{ 0, -1, 0 }, glm::vec3{ 0, 1, 0 }, glm::vec3{ 0, 1, 1 }));
+    // create dielectric materials
+    auto glassMaterial = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 2.0f }, 2.5f);
+    auto coloredGlassMaterial = std::make_shared<Dielectric>(glm::vec3{ 0.5f, 0.8f, 1.0f }, 1.3f);
+
+    // create emissive materials
+    auto whiteLightMaterial = std::make_shared<Emissive>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 4.0f);
+    auto redLightMaterial = std::make_shared<Emissive>(glm::vec3{ 2.0f, 0.0f, 0.0f }, 3.0f);
+
+    // add dielectric objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -3.0f, 0.0f, -6.0f }, 2.0f, glassMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.0f, 0.0f, -1.0f }, 1.5f, coloredGlassMaterial));
+
+    // add emissive objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 3.0f, -6.0f }, 1.5f, whiteLightMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -5.0f, 1.0f, -4.0f }, 1.0f, redLightMaterial));
+
+    // add ground plane
+    auto groundMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.5f, 0.5f, 0.5f });
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -2.0f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, groundMaterial));
 
     // MAIN LOOP
-    scene.Render(framebuffer, camera, 1);
+    scene.Render(framebuffer, camera, 50);
 
     bool quit = false;
     while (!quit)
